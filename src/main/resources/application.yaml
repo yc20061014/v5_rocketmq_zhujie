@@ -1,3 +1,58 @@
+server:
+  port: 9000
+
 spring:
+  profiles:
+    active: dev
   application:
     name: demo1
+  # 数据库DB配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/y?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root} # 敏感信息，dev配置中覆盖
+    password: ${DB_PASSWORD:} # 敏感信息，dev配置中覆盖
+  # Redis (lettuce池)配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+  # Elasticsearch配置
+  elasticsearch:
+    uris: http://localhost:9200
+    username: ${ES_USERNAME:elastic}
+    password: ${ES_PASSWORD:}
+
+  # mp的配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/**/*.xml  # XML映射文件路径（可选）
+  type-aliases-package: com.example.demo.pojo.entity   # 实体类包路径
+  configuration:
+    map-underscore-to-camel-case: true  # 下划线转驼峰（MP默认开启，可省略）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 打印 SQL日志
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler  # 开启枚举自动转换
+  global-config:
+    db-config:
+      id-type: auto  # 主键策略（auto=数据库自增）
+      logic-delete-field: is_deleted  # 逻辑删除字段（可选）
+      logic-delete-value: 1           # 逻辑删除值
+      logic-not-delete-value: 0       # 逻辑未删除值
+
+#rocketmq:
+#  producer:
+#    endpoints: localhost:8081
+#    topic: demo-topic
+#  consumer:
+#    group: demo-group
+
+rocketmq:
+  producer:
+    endpoints: localhost:8081        # 触发 starter 创建 producerBuilder 的关键 key
+    topic: hello,orderly,delay       # 逗号分隔，启动时预拉路由
+    ssl-enabled: false               # 默认是 true，本地明文 Proxy 必关
+    request-timeout: 3               # 秒
+    max-attempts: 3                  # 发送失败重试
+  push-consumer:                     # 给 @RocketMQMessageListener 用的占位符，key 名随便起
+    endpoints: localhost:8081

@@ -1,4 +1,10 @@
 package com.example.demo.mapper;
 
-public interface ProductMapper {
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.example.demo.pojo.entity.Product;
+import org.apache.ibatis.annotations.Mapper;
+
+@Mapper
+public interface ProductMapper extends BaseMapper<Product> {
 }
